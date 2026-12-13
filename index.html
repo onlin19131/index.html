@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>داشبورد تحویل و راه‌اندازی تجهیزات مترو</title>
+<meta name="claude:search" content="داشبورد فارسی برای پیگیری تست‌های FAT، SAT و SIT، فهرست نواقص و گزارش‌های عدم‌انطباق تجهیزات مترو. کاربر می‌تواند فایل JSON یا CSV بارگذاری، داده را فیلتر و جدول و نمودار وضعیت سیستم‌ها را ببیند. شبیه داشبوردهای مدیریت پروژه و کنترل کیفیت؛ داده‌ها فرضی است.">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--tx:#1b2330;--mu:#667085;--bd:#e3e6ec;--ac:#1f5fbf;--ok:#1a9a5b;--run:#2f7de1;--warn:#d98a0b;--bad:#d03a3a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151d;--card:#18202b;--tx:#e8ecf2;--mu:#9aa6b8;--bd:#273241;--ac:#5b9bf5;--ok:#3ec585;--run:#5b9bf5;--warn:#f0a93b;--bad:#f06a6a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10151d;--card:#18202b;--tx:#e8ecf2;--mu:#9aa6b8;--bd:#273241;--ac:#5b9bf5;--ok:#3ec585;--run:#5b9bf5;--warn:#f0a93b;--bad:#f06a6a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Vazirmatn,Tahoma,"Segoe UI",sans-serif;line-height:1.7}
+main{max-width:1180px;margin:auto;padding:16px}
+h1{font-size:1.4rem;margin:.2rem 0}h2{font-size:1.05rem;margin:0 0 10px}
+.sub{color:var(--mu);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-top:14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,select,input{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px 12px}
+button{cursor:pointer}button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}
+.kpi b{display:block;font-size:1.6rem}.kpi span{color:var(--mu);font-size:.85rem}
+.row{display:grid;grid-template-columns:130px 1fr 46px;gap:8px;align-items:center;margin:7px 0;font-size:.88rem}
+.stack{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--bd)}
+.stack i{display:block;height:100%}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:.82rem;color:var(--mu);margin-top:6px}
+.leg u{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px;text-decoration:none}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.88rem;min-width:760px}
+th,td{padding:8px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap}
+th{color:var(--mu);font-weight:600;cursor:pointer}tr.r{cursor:pointer}tr.r:hover{background:var(--bg)}
+.pill{padding:2px 10px;border-radius:99px;font-size:.78rem;color:#fff}
+.pb{width:90px;height:8px;background:var(--bd);border-radius:6px;overflow:hidden;display:inline-block;vertical-align:middle}
+.pb i{display:block;height:100%;background:var(--ac)}
+pre{direction:ltr;text-align:left;background:var(--bg);padding:10px;border-radius:8px;overflow-x:auto;font-size:.8rem;margin:0}
+.msg{font-size:.85rem;color:var(--mu)}
+</style>
+</head>
+<body>
+<main>
+<div class="bar" style="justify-content:space-between"><div><h1>داشبورد تحویل و راه‌اندازی تجهیزات مترو</h1><div class="sub" id="meta"></div></div><button id="th">🌓 تم</button></div>
+<div class="card"><div class="bar">
+<label class="p" style="display:contents"><span>بارگذاری فایل JSON یا CSV:</span><input type="file" id="f" accept=".json,.csv,.txt"></label>
+<button id="rs">بازگشت به داده نمونه</button><button id="dj">دانلود JSON</button><button id="cj">کپی JSON</button><button id="dc">دانلود CSV</button>
+</div><div class="msg" id="msg" style="margin-top:6px">فایل CSV باید ستون‌هایی مانند id, name, system, station, vendor, phase, status, progress, punchOpen, punchClosed, ncr, docs, date داشته باشد.</div></div>
+<div class="card"><div class="bar">
+<select id="fs"></select><select id="fp"></select><select id="ft"></select><input id="q" placeholder="جستجو نام یا کد…">
+</div></div>
+<div class="kpis" id="kpis"></div>
+<div class="card"><h2>وضعیت تست‌ها به تفکیک سیستم</h2><div id="chart"></div><div class="leg" id="leg"></div></div>
+<div class="card"><h2>فهرست تجهیزات</h2><div class="tw"><table><thead id="th2"></thead><tbody id="tb"></tbody></table></div></div>
+<div class="card"><h2>جزئیات رکورد (JSON)</h2><pre id="det">یک ردیف را انتخاب کنید.</pre></div>
+<div class="card msg">فرضیات: همه داده‌ها فرضی است و این داشبورد جایگزین گزارش رسمی FAT/SAT/SIT یا صورتجلسه تحویل نیست.</div>
+</main>
+<script>
+const SAMPLE={"project": "پروژه فرضی خط مترو نمونه", "updated": "1405/09/22", "note": "داده‌ها کاملاً فرضی و صرفاً برای نمایش کاربرد داشبورد است.", "equipment": [{"id": "EQ-001", "name": "کامپیوتر ترابری ATS", "system": "سیگنالینگ", "station": "ایستگاه ج", "vendor": "شرکت آلفا", "phase": "SAT", "status": "ردشده", "progress": 54, "punchOpen": 2, "punchClosed": 16, "ncr": 1, "docs": 40, "date": "1405/07/14"}, {"id": "EQ-002", "name": "تجهیزات ATP کنار خط", "system": "سیگنالینگ", "station": "دپو شمالی", "vendor": "شرکت آلفا", "phase": "SAT", "status": "پذیرفته‌شده", "progress": 91, "punchOpen": 0, "punchClosed": 7, "ncr": 0, "docs": 94, "date": "1405/09/13"}, {"id": "EQ-003", "name": "ماشین‌سوزن برقی", "system": "سیگنالینگ", "station": "ایستگاه ب", "vendor": "شرکت آلفا", "phase": "FAT", "status": "ردشده", "progress": 38, "punchOpen": 7, "punchClosed": 18, "ncr": 2, "docs": 40, "date": "1405/09/06"}, {"id": "EQ-004", "name": "شمارنده محور", "system": "سیگنالینگ", "station": "ایستگاه الف", "vendor": "شرکت آلفا", "phase": "FAT", "status": "در حال آزمون", "progress": 52, "punchOpen": 9, "punchClosed": 19, "ncr": 0, "docs": 52, "date": "1405/09/18"}, {"id": "EQ-005", "name": "پست کشش TSS", "system": "برق کشش", "station": "ایستگاه ب", "vendor": "شرکت بتا", "phase": "SAT", "status": "دارای نواقص", "progress": 89, "punchOpen": 5, "punchClosed": 7, "ncr": 0, "docs": 92, "date": "1405/08/17"}, {"id": "EQ-006", "name": "ریکتیفایر ۱۵۰۰ ولت", "system": "برق کشش", "station": "ایستگاه د", "vendor": "شرکت بتا", "phase": "SAT", "status": "دارای نواقص", "progress": 64, "punchOpen": 9, "punchClosed": 10, "ncr": 0, "docs": 64, "date": "1405/08/02"}, {"id": "EQ-007", "name": "کلید DC سریع", "system": "برق کشش", "station": "ایستگاه ج", "vendor": "شرکت دلتا", "phase": "SIT", "status": "پذیرفته‌شده", "progress": 98, "punchOpen": 0, "punchClosed": 18, "ncr": 1, "docs": 85, "date": "1405/07/09"}, {"id": "EQ-008", "name": "فن تونلی TVF", "system": "تهویه تونل", "station": "ایستگاه د", "vendor": "شرکت گاما", "phase": "SAT", "status": "دارای نواقص", "progress": 79, "punchOpen": 5, "punchClosed": 0, "ncr": 1, "docs": 75, "date": "1405/07/20"}, {"id": "EQ-009", "name": "دمپر موتوری", "system": "تهویه تونل", "station": "ایستگاه د", "vendor": "شرکت دلتا", "phase": "FAT", "status": "در حال آزمون", "progress": 58, "punchOpen": 7, "punchClosed": 2, "ncr": 0, "docs": 57, "date": "1405/08/18"}, {"id": "EQ-010", "name": "پنل کنترل فن", "system": "تهویه تونل", "station": "ایستگاه د", "vendor": "شرکت بتا", "phase": "SAT", "status": "دارای نواقص", "progress": 77, "punchOpen": 6, "punchClosed": 4, "ncr": 0, "docs": 67, "date": "1405/07/08"}, {"id": "EQ-011", "name": "سرور SCADA مرکزی", "system": "مخابرات و SCADA", "station": "ایستگاه ج", "vendor": "شرکت آلفا", "phase": "SIT", "status": "پذیرفته‌شده", "progress": 97, "punchOpen": 0, "punchClosed": 4, "ncr": 1, "docs": 99, "date": "1405/08/20"}, {"id": "EQ-012", "name": "سوئیچ شبکه فیبر", "system": "مخابرات و SCADA", "station": "دپو شمالی", "vendor": "شرکت دلتا", "phase": "SIT", "status": "پذیرفته‌شده", "progress": 92, "punchOpen": 0, "punchClosed": 12, "ncr": 1, "docs": 89, "date": "1405/07/16"}, {"id": "EQ-013", "name": "سامانه صوتی PA", "system": "مخابرات و SCADA", "station": "ایستگاه الف", "vendor": "شرکت گاما", "phase": "SIT", "status": "در حال آزمون", "progress": 44, "punchOpen": 3, "punchClosed": 19, "ncr": 0, "docs": 32, "date": "1405/07/19"}, {"id": "EQ-014", "name": "گیت ورودی", "system": "AFC", "station": "ایستگاه ب", "vendor": "شرکت دلتا", "phase": "FAT", "status": "در حال آزمون", "progress": 79, "punchOpen": 14, "punchClosed": 4, "ncr": 0, "docs": 75, "date": "1405/09/12"}, {"id": "EQ-015", "name": "دستگاه شارژ بلیت", "system": "AFC", "station": "ایستگاه ج", "vendor": "شرکت آلفا", "phase": "SAT", "status": "پذیرفته‌شده", "progress": 97, "punchOpen": 0, "punchClosed": 4, "ncr": 0, "docs": 92, "date": "1405/09/09"}, {"id": "EQ-016", "name": "سرور مرکزی AFC", "system": "AFC", "station": "ایستگاه ج", "vendor": "شرکت بتا", "phase": "SAT", "status": "دارای نواقص", "progress": 61, "punchOpen": 9, "punchClosed": 17, "ncr": 0, "docs": 62, "date": "1405/08/21"}, {"id": "EQ-017", "name": "درب نیمه‌ارتفاع PSD", "system": "درب‌های ایستگاهی", "station": "ایستگاه ب", "vendor": "شرکت گاما", "phase": "FAT", "status": "دارای نواقص", "progress": 83, "punchOpen": 6, "punchClosed": 20, "ncr": 0, "docs": 87, "date": "1405/07/26"}, {"id": "EQ-018", "name": "کنترلر درب PSD", "system": "درب‌های ایستگاهی", "station": "ایستگاه الف", "vendor": "شرکت آلفا", "phase": "FAT", "status": "دارای نواقص", "progress": 91, "punchOpen": 12, "punchClosed": 8, "ncr": 1, "docs": 84, "date": "1405/07/23"}, {"id": "EQ-019", "name": "پله‌برقی عمومی", "system": "پله‌برقی و آسانسور", "station": "ایستگاه الف", "vendor": "شرکت بتا", "phase": "SIT", "status": "ردشده", "progress": 25, "punchOpen": 4, "punchClosed": 15, "ncr": 1, "docs": 20, "date": "1405/07/16"}, {"id": "EQ-020", "name": "آسانسور معلولین", "system": "پله‌برقی و آسانسور", "station": "ایستگاه الف", "vendor": "شرکت آلفا", "phase": "SIT", "status": "ردشده", "progress": 42, "punchOpen": 13, "punchClosed": 12, "ncr": 3, "docs": 33, "date": "1405/08/06"}, {"id": "EQ-021", "name": "کنترلر پله‌برقی", "system": "پله‌برقی و آسانسور", "station": "ایستگاه الف", "vendor": "شرکت بتا", "phase": "SAT", "status": "دارای نواقص", "progress": 85, "punchOpen": 7, "punchClosed": 5, "ncr": 0, "docs": 70, "date": "1405/07/19"}, {"id": "EQ-022", "name": "پنل اعلام حریق", "system": "اطفاء حریق", "station": "دپو شمالی", "vendor": "شرکت بتا", "phase": "SAT", "status": "دارای نواقص", "progress": 90, "punchOpen": 3, "punchClosed": 0, "ncr": 0, "docs": 95, "date": "1405/07/17"}, {"id": "EQ-023", "name": "سیستم گاز FM200", "system": "اطفاء حریق", "station": "ایستگاه ب", "vendor": "شرکت گاما", "phase": "SIT", "status": "ردشده", "progress": 21, "punchOpen": 5, "punchClosed": 16, "ncr": 1, "docs": 24, "date": "1405/08/09"}, {"id": "EQ-024", "name": "پمپ آتش‌نشانی", "system": "اطفاء حریق", "station": "دپو شمالی", "vendor": "شرکت دلتا", "phase": "SIT", "status": "در حال آزمون", "progress": 43, "punchOpen": 11, "punchClosed": 16, "ncr": 0, "docs": 45, "date": "1405/07/17"}]};
+const ST={"پذیرفته‌شده":"--ok","در حال آزمون":"--run","دارای نواقص":"--warn","ردشده":"--bad"};
+const COLS=[["id","کد"],["name","تجهیز"],["system","سیستم"],["station","محل"],["phase","مرحله"],["status","وضعیت"],["progress","پیشرفت"],["punchOpen","نواقص باز"],["ncr","NCR"],["docs","مدارک %"],["date","تاریخ"]];
+let DATA=SAMPLE,rows=[],sortK=null,sortD=1;
+const $=i=>document.getElementById(i),nf=n=>Number(n).toLocaleString("fa-IR"),col=s=>"var("+(ST[s]||"--mu")+")";
+function fill(sel,label,vals){sel.innerHTML="<option value=''>"+label+"</option>"+[...new Set(vals)].map(v=>"<option>"+v+"</option>").join("")}
+function init(d){DATA=d;const e=d.equipment;
+$("meta").textContent=(d.project||"")+" — به‌روزرسانی: "+(d.updated||"-")+" — "+nf(e.length)+" رکورد";
+fill($("fs"),"همه سیستم‌ها",e.map(x=>x.system));fill($("fp"),"همه مراحل",e.map(x=>x.phase));fill($("ft"),"همه وضعیت‌ها",e.map(x=>x.status));render()}
+function render(){const e=DATA.equipment,s=$("fs").value,p=$("fp").value,t=$("ft").value,q=$("q").value.trim();
+rows=e.filter(x=>(!s||x.system==s)&&(!p||x.phase==p)&&(!t||x.status==t)&&(!q||(x.name+x.id).includes(q)));
+if(sortK)rows.sort((a,b)=>(a[sortK]>b[sortK]?1:-1)*sortD);
+const sum=k=>rows.reduce((a,x)=>a+(+x[k]||0),0),ok=rows.filter(x=>x.status=="پذیرفته‌شده").length;
+const K=[["تعداد تجهیز",nf(rows.length)],["پذیرفته‌شده",nf(ok)+" ("+nf(rows.length?Math.round(ok/rows.length*100):0)+"٪)"],["نواقص باز",nf(sum("punchOpen"))],["گزارش NCR",nf(sum("ncr"))],["میانگین پیشرفت",nf(rows.length?Math.round(sum("progress")/rows.length):0)+"٪"],["میانگین مدارک",nf(rows.length?Math.round(sum("docs")/rows.length):0)+"٪"]];
+$("kpis").innerHTML=K.map(k=>"<div class='kpi'><b>"+k[1]+"</b><span>"+k[0]+"</span></div>").join("");
+const sys=[...new Set(rows.map(x=>x.system))];
+$("chart").innerHTML=sys.map(n=>{const g=rows.filter(x=>x.system==n);return "<div class='row'><span>"+n+"</span><div class='stack'>"+Object.keys(ST).map(s=>{const c=g.filter(x=>x.status==s).length;return c?"<i title='"+s+": "+c+"' style='width:"+c/g.length*100+"%;background:"+col(s)+"'></i>":""}).join("")+"</div><span>"+nf(g.length)+"</span></div>"}).join("")||"<div class='msg'>داده‌ای نیست.</div>";
+$("leg").innerHTML=Object.keys(ST).map(s=>"<span><u style='background:"+col(s)+"'></u>"+s+"</span>").join("");
+$("th2").innerHTML="<tr>"+COLS.map(c=>"<th data-k='"+c[0]+"'>"+c[1]+(sortK==c[0]?(sortD>0?" ▲":" ▼"):"")+"</th>").join("")+"</tr>";
+$("tb").innerHTML=rows.map((x,i)=>"<tr class='r' data-i='"+i+"'>"+COLS.map(c=>{const v=x[c[0]];
+if(c[0]=="status")return "<td><span class='pill' style='background:"+col(v)+"'>"+v+"</span></td>";
+if(c[0]=="progress")return "<td><span class='pb'><i style='width:"+v+"%'></i></span> "+nf(v)+"٪</td>";
+return "<td>"+(v??"")+"</td>"}).join("")+"</tr>").join("")}
+document.addEventListener("click",ev=>{const h=ev.target.closest("th[data-k]");if(h){const k=h.dataset.k;sortD=sortK==k?-sortD:1;sortK=k;render();return}
+const r=ev.target.closest("tr.r");if(r)$("det").textContent=JSON.stringify(rows[+r.dataset.i],null,2)});
+["fs","fp","ft"].forEach(i=>$(i).onchange=render);$("q").oninput=render;
+function csvText(){const k=COLS.map(c=>c[0]);return "\ufeff"+k.join(",")+"\n"+rows.map(x=>k.map(c=>'"'+String(x[c]??"").replace(/"/g,'""')+'"').join(",")).join("\n")}
+function dl(name,txt,type){try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()}catch(e){$("msg").textContent="دانلود در این محیط ممکن نیست؛ از «کپی JSON» استفاده کنید."}}
+$("dj").onclick=()=>dl("metro-data.json",JSON.stringify({...DATA,equipment:rows},null,2),"application/json");
+$("dc").onclick=()=>dl("metro-data.csv",csvText(),"text/csv");
+$("cj").onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({...DATA,equipment:rows},null,2));$("msg").textContent="JSON کپی شد."}catch(e){$("msg").textContent="کپی ممکن نشد."}};
+$("rs").onclick=()=>{init(SAMPLE);$("msg").textContent="داده نمونه بازگردانده شد."};
+function parseCSV(t){t=t.replace(/^\ufeff/,"");const L=t.split(/\r?\n/).filter(x=>x.trim());const d=[",",";","\t"].sort((a,b)=>L[0].split(b).length-L[0].split(a).length)[0];
+const sp=l=>l.split(d).map(x=>x.replace(/^"|"$/g,"").trim());const h=sp(L[0]);
+return L.slice(1).map(l=>{const v=sp(l),o={};h.forEach((k,i)=>o[k]=v[i]);["progress","punchOpen","punchClosed","ncr","docs"].forEach(k=>o[k]=+o[k]||0);return o})}
+$("f").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const t=await f.text();let d;
+if(f.name.toLowerCase().endsWith(".json")){const j=JSON.parse(t);d=Array.isArray(j)?{equipment:j}:j}else d={project:f.name,equipment:parseCSV(t)};
+if(!d.equipment||!d.equipment.length)throw 0;init(d);$("msg").textContent="فایل «"+f.name+"» با "+nf(d.equipment.length)+" رکورد بارگذاری شد."}catch(x){$("msg").textContent="فایل معتبر نیست."}};
+$("th").onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme=="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=dark?"light":"dark"};
+init(SAMPLE);
+fetch("data.json").then(r=>r.ok?r.json():null).then(j=>{if(j&&j.equipment){SAMPLE.equipment=j.equipment;Object.assign(SAMPLE,j);init(SAMPLE)}}).catch(()=>{});
+</script>
+</body>
+</html>
